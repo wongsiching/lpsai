@@ -119,6 +119,21 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Noto Sans TC', 'DM Sans', system-ui, sans-serif;
+  }
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.85 0.004 286.32);
+    border-radius: 2px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.7 0.006 286.32);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
