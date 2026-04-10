@@ -9,7 +9,8 @@ import {
   Plus, Trash2, ExternalLink, Link2, BookOpen,
   Gamepad2, HelpCircle, Youtube, ChevronDown, ChevronRight,
   Users, BarChart3, ClipboardList, FileText, BookMarked, X,
-  Pencil, Check, GraduationCap
+  Pencil, Check, GraduationCap, Grid3x3, Star, NotebookPen,
+  Layout, BarChart2, Calendar
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -38,7 +39,7 @@ function AddClassDialog({ onClose, onAdd }: AddClassDialogProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    onAdd({ id: nanoid(), name: name.trim(), subject: subject.trim() || '未分類', students: [], color });
+    onAdd({ id: nanoid(), name: name.trim(), subject: subject.trim() || '未分類', students: [], color, totalPoints: 0 });
     onClose();
   };
 
@@ -228,12 +229,33 @@ export default function Sidebar() {
     toast.success('連結已新增');
   };
 
-  const viewItems = [
-    { id: 'overview', label: '教師總覽', icon: <BarChart3 size={15} /> },
-    { id: 'students', label: '學生名單', icon: <Users size={15} /> },
-    { id: 'assignments', label: '功課管理', icon: <ClipboardList size={15} /> },
-    { id: 'quizzes', label: '測驗管理', icon: <FileText size={15} /> },
-    { id: 'topics', label: '教學進度', icon: <BookMarked size={15} /> },
+  const viewGroups = [
+    {
+      label: '班級管理',
+      items: [
+        { id: 'overview', label: '教師總覽', icon: <BarChart3 size={14} /> },
+        { id: 'students', label: '學生名單', icon: <Users size={14} /> },
+        { id: 'seating', label: '座位表', icon: <Grid3x3 size={14} /> },
+        { id: 'points', label: '積分系統', icon: <Star size={14} /> },
+      ],
+    },
+    {
+      label: '功課 & 測驗',
+      items: [
+        { id: 'assignments', label: '功課管理', icon: <ClipboardList size={14} /> },
+        { id: 'quizzes', label: '測驗管理', icon: <FileText size={14} /> },
+        { id: 'analytics', label: '成績分析', icon: <BarChart2 size={14} /> },
+      ],
+    },
+    {
+      label: '課堂工具',
+      items: [
+        { id: 'board', label: '今日流程', icon: <Layout size={14} /> },
+        { id: 'notes', label: '課堂筆記', icon: <NotebookPen size={14} /> },
+        { id: 'topics', label: '教學進度', icon: <BookMarked size={14} /> },
+        { id: 'calendar', label: '課程日曆', icon: <Calendar size={14} /> },
+      ],
+    },
   ] as const;
 
   return (
@@ -283,24 +305,28 @@ export default function Sidebar() {
 
         {/* 視圖切換 */}
         {activeClass && (
-          <div className="px-3 py-2 border-t border-white/10">
-            <div className="text-[10px] font-semibold text-blue-300 uppercase tracking-wider mb-2">功能選單</div>
-            <div className="space-y-0.5">
-              {viewItems.map(item => (
-                <button
-                  key={item.id}
-                  onClick={() => dispatch({ type: 'SET_ACTIVE_VIEW', payload: item.id })}
-                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm transition-all text-left ${
-                    state.activeView === item.id
-                      ? 'bg-[#ff6b47] text-white font-medium'
-                      : 'text-blue-100 hover:bg-white/10'
-                  }`}
-                >
-                  {item.icon}
-                  {item.label}
-                </button>
-              ))}
-            </div>
+          <div className="px-3 py-2 border-t border-white/10 overflow-y-auto">
+            {viewGroups.map(group => (
+              <div key={group.label} className="mb-3">
+                <div className="text-[9px] font-semibold text-blue-400 uppercase tracking-wider mb-1 px-1">{group.label}</div>
+                <div className="space-y-0.5">
+                  {group.items.map(item => (
+                    <button
+                      key={item.id}
+                      onClick={() => dispatch({ type: 'SET_ACTIVE_VIEW', payload: item.id as any })}
+                      className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-all text-left ${
+                        state.activeView === item.id
+                          ? 'bg-[#ff6b47] text-white font-medium'
+                          : 'text-blue-100 hover:bg-white/10'
+                      }`}
+                    >
+                      {item.icon}
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         )}
 

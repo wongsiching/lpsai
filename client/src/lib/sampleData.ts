@@ -1,6 +1,10 @@
-// 快樂教室 — 示例數據
+// 課室雲 ClassCloud — 示例數據
 import { nanoid } from 'nanoid';
-import type { AppState, Class, Student, Assignment, Quiz, Topic, AssignmentTemplate, QuickLink } from './types';
+import type {
+  AppState, Class, Student, Assignment, Quiz, Topic,
+  AssignmentTemplate, QuickLink, SeatingPlan, LessonNote,
+  DailyTask, PointEvent, CalendarEvent
+} from './types';
 
 const makeStudent = (name: string, classId: string, number: number, tl: Student['trafficLight'] = 'none', missed = 0): Student => ({
   id: nanoid(),
@@ -12,6 +16,7 @@ const makeStudent = (name: string, classId: string, number: number, tl: Student[
   notes: '',
   scoreHistory: [Math.floor(Math.random() * 30) + 65, Math.floor(Math.random() * 30) + 65, Math.floor(Math.random() * 30) + 65],
   tags: [],
+  points: Math.floor(Math.random() * 20),
 });
 
 const class1A_id = nanoid();
@@ -58,9 +63,9 @@ const students3C: Student[] = [
 ];
 
 export const sampleClasses: Class[] = [
-  { id: class1A_id, name: '1A', subject: '中文', students: students1A, color: '#3b82f6' },
-  { id: class2B_id, name: '2B', subject: '英文', students: students2B, color: '#f97316' },
-  { id: class3C_id, name: '3C', subject: '數學', students: students3C, color: '#22c55e' },
+  { id: class1A_id, name: '1A', subject: '中文', students: students1A, color: '#3b82f6', totalPoints: 0 },
+  { id: class2B_id, name: '2B', subject: '英文', students: students2B, color: '#f97316', totalPoints: 0 },
+  { id: class3C_id, name: '3C', subject: '數學', students: students3C, color: '#22c55e', totalPoints: 0 },
 ];
 
 const now = new Date();
@@ -153,9 +158,11 @@ export const sampleTopics: Topic[] = [
 ];
 
 export const sampleTemplates: AssignmentTemplate[] = [
-  { id: nanoid(), name: '每週單字默書', description: '本週生字默寫練習', defaultDueDays: 7 },
-  { id: nanoid(), name: '課後練習', description: '課本對應章節練習題', defaultDueDays: 3 },
-  { id: nanoid(), name: '閱讀理解', description: '閱讀篇章並回答問題', defaultDueDays: 5 },
+  { id: nanoid(), name: '每週單字默書', description: '本週生字默寫練習', defaultDueDays: 7, category: '默書' },
+  { id: nanoid(), name: '課後練習', description: '課本對應章節練習題', defaultDueDays: 3, category: '練習' },
+  { id: nanoid(), name: '閱讀理解', description: '閱讀篇章並回答問題', defaultDueDays: 5, category: '閱讀' },
+  { id: nanoid(), name: '作文練習', description: '按題目撰寫短文（300字）', defaultDueDays: 7, category: '寫作' },
+  { id: nanoid(), name: '聆聽練習', description: '完成聆聽理解練習卷', defaultDueDays: 3, category: '聆聽' },
 ];
 
 export const sampleQuickLinks: QuickLink[] = [
@@ -167,6 +174,64 @@ export const sampleQuickLinks: QuickLink[] = [
   { id: nanoid(), name: 'Google Classroom', url: 'https://classroom.google.com', icon: 'BookOpen', category: 'edu' },
 ];
 
+// 示例課堂筆記
+export const sampleLessonNotes: LessonNote[] = [
+  {
+    id: nanoid(),
+    classId: class1A_id,
+    date: yesterday.toISOString().split('T')[0],
+    title: '第三課教學筆記',
+    content: '今日完成第三課生字教學，學生整體掌握良好。需要跟進張志偉和何志強的默書練習。\n\n下節課安排：\n- 複習生字\n- 課文朗讀練習\n- 分組討論活動',
+    followUps: ['跟進張志偉默書', '聯絡何志強家長'],
+    createdAt: yesterday.toISOString(),
+    updatedAt: yesterday.toISOString(),
+  },
+];
+
+// 示例今日任務
+export const sampleDailyTasks: DailyTask[] = [
+  {
+    id: nanoid(),
+    classId: class1A_id,
+    date: now.toISOString().split('T')[0],
+    items: [
+      { id: nanoid(), label: '默書（10分鐘）', done: false, duration: 10 },
+      { id: nanoid(), label: '講解第三課', done: false, duration: 20 },
+      { id: nanoid(), label: '分組討論', done: false, duration: 15 },
+      { id: nanoid(), label: '小測', done: false, duration: 10 },
+    ],
+  },
+];
+
+// 示例積分記錄
+export const samplePointEvents: PointEvent[] = [];
+
+// 示例日曆事件
+export const sampleCalendarEvents: CalendarEvent[] = [
+  {
+    id: nanoid(),
+    classId: class1A_id,
+    title: '第三課課後練習截止',
+    date: tomorrow.toISOString().split('T')[0],
+    type: 'assignment',
+  },
+  {
+    id: nanoid(),
+    classId: class2B_id,
+    title: 'Vocabulary Quiz 1',
+    date: now.toISOString().split('T')[0],
+    type: 'quiz',
+  },
+  {
+    id: nanoid(),
+    classId: null,
+    title: '學校假期',
+    date: new Date(now.getTime() + 10 * 86400000).toISOString().split('T')[0],
+    type: 'holiday',
+    color: '#22c55e',
+  },
+];
+
 export const defaultAppState: AppState = {
   classes: sampleClasses,
   assignments: sampleAssignments,
@@ -176,4 +241,9 @@ export const defaultAppState: AppState = {
   quickLinks: sampleQuickLinks,
   activeClassId: class1A_id,
   activeView: 'overview',
+  seatingPlans: [],
+  lessonNotes: sampleLessonNotes,
+  dailyTasks: sampleDailyTasks,
+  pointEvents: samplePointEvents,
+  calendarEvents: sampleCalendarEvents,
 };

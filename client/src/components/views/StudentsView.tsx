@@ -170,6 +170,7 @@ function BulkAddDialog({ classId, existingCount, onClose }: BulkAddDialogProps) 
         notes: '',
         scoreHistory: [],
         tags: [],
+        points: 0,
       };
       dispatch({ type: 'ADD_STUDENT', payload: { classId, student } });
     });
@@ -402,7 +403,7 @@ function EditStudentDialog({ student, classId, onClose }: EditStudentDialogProps
     } else {
       const newStudent: Student = {
         id: nanoid(), name: name.trim(), classId, number, trafficLight: 'none',
-        consecutiveMissed: 0, notes, scoreHistory: [], tags: [],
+        consecutiveMissed: 0, notes, scoreHistory: [], tags: [], points: 0,
       };
       dispatch({ type: 'ADD_STUDENT', payload: { classId, student: newStudent } });
       toast.success(`${name} 已加入班別`);
