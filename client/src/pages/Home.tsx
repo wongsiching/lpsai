@@ -1,11 +1,15 @@
 // 課室雲 ClassCloud — 主頁面（一頁式儀表板）
-// Design: EdTech Modern — 三欄固定式佈局
-// Left: 班級導航 | Center: 主要工作區 | Right: 工具欄
+// Design: EdTech Modern — 響應式佈局
+// Desktop: 三欄固定式（左側欄 + 主要工作區 + 右側工具欄）
+// Mobile: 頂部標題欄 + 主要工作區 + 底部導航列 + 工具抽屜
 import { useState } from 'react';
 import { AppProvider, useApp } from '@/contexts/AppContext';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import RightPanel from '@/components/RightPanel';
+import MobileHeader from '@/components/MobileHeader';
+import MobileNav from '@/components/MobileNav';
+import MobileToolDrawer from '@/components/MobileToolDrawer';
 import OverviewView from '@/components/views/OverviewView';
 import StudentsView from '@/components/views/StudentsView';
 import AssignmentsView from '@/components/views/AssignmentsView';
@@ -23,6 +27,7 @@ import { Users } from 'lucide-react';
 function MainContent() {
   const { state } = useApp();
   const [showGrouping, setShowGrouping] = useState(false);
+  const [showMobileTools, setShowMobileTools] = useState(false);
 
   const renderView = () => {
     switch (state.activeView) {
@@ -45,38 +50,65 @@ function MainContent() {
   const hideGroupingBtn = ['seating', 'calendar', 'analytics', 'board'].includes(state.activeView);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
-      {/* 左側導航 */}
-      <Sidebar />
+    <>
+      {/* ── 桌面版佈局 (md+) ── */}
+      <div className="hidden md:flex h-screen overflow-hidden bg-gray-50">
+        {/* 左側導航 */}
+        <Sidebar />
 
-      {/* 主要內容區 */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* 頂部通知欄 */}
-        <TopBar />
+        {/* 主要內容區 */}
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+          {/* 頂部通知欄 */}
+          <TopBar />
 
-        {/* 工作區 */}
-        <div className="flex-1 flex overflow-hidden relative">
-          {renderView()}
+          {/* 工作區 */}
+          <div className="flex-1 flex overflow-hidden relative">
+            {renderView()}
 
-          {/* 智慧分組浮動按鈕 */}
-          {!hideGroupingBtn && (
-            <button
-              onClick={() => setShowGrouping(true)}
-              className="absolute bottom-5 right-5 flex items-center gap-2 bg-[#1e3a5f] hover:bg-[#16304f] text-white px-4 py-2.5 rounded-xl shadow-lg hover:shadow-xl transition-all text-sm font-semibold z-10"
-            >
-              <Users size={16} />
-              智慧分組
-            </button>
-          )}
+            {/* 智慧分組浮動按鈕 */}
+            {!hideGroupingBtn && (
+              <button
+                onClick={() => setShowGrouping(true)}
+                className="absolute bottom-5 right-5 flex items-center gap-2 bg-[#1e3a5f] hover:bg-[#16304f] text-white px-4 py-2.5 rounded-xl shadow-lg hover:shadow-xl transition-all text-sm font-semibold z-10"
+              >
+                <Users size={16} />
+                智慧分組
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* 右側工具欄 */}
+        <RightPanel />
       </div>
 
-      {/* 右側工具欄 */}
-      <RightPanel />
+      {/* ── 手機版佈局 (< md) ── */}
+      <div className="md:hidden flex flex-col h-screen bg-gray-50">
+        {/* 頂部標題欄（固定） */}
+        <MobileHeader />
 
-      {/* 智慧分組彈窗 */}
+        {/* 主要工作區（頂部 56px + 底部 64px 留白） */}
+        <div className="flex-1 overflow-hidden mt-14 mb-16">
+          <div className="h-full overflow-y-auto">
+            {renderView()}
+          </div>
+        </div>
+
+        {/* 底部導航列 */}
+        <MobileNav
+          onTimerOpen={() => setShowMobileTools(true)}
+          onGroupingOpen={() => setShowGrouping(true)}
+        />
+
+        {/* 工具抽屜 */}
+        {showMobileTools && (
+          <MobileToolDrawer onClose={() => setShowMobileTools(false)} />
+        )}
+      </div>
+
+      {/* 智慧分組彈窗（桌面+手機共用） */}
       {showGrouping && <GroupingPanel onClose={() => setShowGrouping(false)} />}
-    </div>
+    </>
   );
 }
 

@@ -338,7 +338,7 @@ function StudentCard({ student, classId, className, onEdit }: StudentCardProps) 
           <div className="text-[10px] text-gray-400 truncate mb-1">{student.notes}</div>
         )}
 
-        <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-1 mt-2">
           <button
             onClick={() => onEdit(student)}
             className="flex items-center gap-1 text-[10px] text-gray-500 hover:text-blue-600 px-2 py-1 rounded hover:bg-blue-50 transition-colors"
@@ -473,7 +473,7 @@ export default function StudentsView() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-gray-800">學生名單</h2>
+            <h2 className="text-base sm:text-lg font-bold text-gray-800">學生名單</h2>
             <button
               onClick={() => setShowTLInfo(true)}
               className="text-gray-400 hover:text-blue-600 transition-colors"
@@ -484,30 +484,31 @@ export default function StudentsView() {
           </div>
           <p className="text-sm text-gray-500">{activeClass.name} · {activeStudents.length} 位學生</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => setShowBulkAdd(true)}
-            className="flex items-center gap-1.5 border border-blue-200 text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+            className="flex items-center gap-1 border border-blue-200 text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors"
           >
-            <Upload size={14} /> 批量新增
+            <Upload size={13} /> <span className="hidden sm:inline">批量</span>新增
           </button>
           <button
             onClick={() => { setEditStudent(null); setShowEdit(true); }}
-            className="flex items-center gap-1.5 bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-1 bg-blue-600 text-white px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-blue-700 transition-colors"
           >
-            <Plus size={15} /> 新增學生
+            <Plus size={13} /> 新增
           </button>
         </div>
       </div>
 
       {/* 篩選器 */}
-      <div className="flex items-center gap-2 mb-4 flex-wrap">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4">
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="搜尋學生..."
-          className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40"
+          className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-40"
         />
+        <div className="flex flex-wrap gap-2">
         {(['all', 'green', 'yellow', 'red', 'none'] as const).map(f => (
           <button key={f} onClick={() => setFilter(f)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
@@ -520,6 +521,7 @@ export default function StudentsView() {
              f === 'red'    ? `🔴 跟進 (${redCount})` : '⚪ 未評'}
           </button>
         ))}
+        </div>
       </div>
 
       {/* 學生卡片網格 */}

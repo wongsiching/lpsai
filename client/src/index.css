@@ -149,6 +149,27 @@
 }
 
 @layer components {
+  /* 手機安全區域底部留白 */
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* 隱藏滾動條但保留滾動功能 */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 手機版觸控優化 */
+  @media (max-width: 768px) {
+    button, [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+
   /**
    * Custom container utility that centers content and adds responsive padding.
    *

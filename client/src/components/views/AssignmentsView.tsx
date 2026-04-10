@@ -262,14 +262,14 @@ export default function AssignmentsView() {
     <div className="flex-1 overflow-y-auto p-5">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-lg font-bold text-gray-800">功課管理</h2>
+          <h2 className="text-base sm:text-lg font-bold text-gray-800">功課管理</h2>
           <p className="text-sm text-gray-500">{activeClass.name} · {activeAssignments.length} 個功課項目</p>
         </div>
         <button
           onClick={() => setShowAdd(true)}
-          className="flex items-center gap-1.5 bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+          className="flex items-center gap-1.5 bg-blue-600 text-white px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-blue-700 transition-colors"
         >
-          <Plus size={15} /> 新增功課
+          <Plus size={14} /> 新增功課
         </button>
       </div>
 
