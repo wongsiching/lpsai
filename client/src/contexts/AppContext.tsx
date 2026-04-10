@@ -168,7 +168,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | null>(null);
 
-const STORAGE_KEY = 'happy-classroom-state';
+const STORAGE_KEY = 'classcloud-state';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, defaultAppState, (initial) => {

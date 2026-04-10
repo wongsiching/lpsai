@@ -1,13 +1,15 @@
-// 快樂教室 — 左側班級導航欄
+// 課室雲 ClassCloud — 左側班級導航欄
 // Design: 深靛藍背景，班級色條標識，快捷連結區域
-import { useState } from 'react';
+// Features: 班別新增/編輯/刪除、視圖切換、資源傳送門
+import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
 import { nanoid } from 'nanoid';
 import type { Class, QuickLink } from '@/lib/types';
 import {
-  GraduationCap, Plus, Trash2, ExternalLink, Link2, BookOpen,
-  Gamepad2, HelpCircle, Youtube, Settings, ChevronDown, ChevronRight,
-  Users, BarChart3, ClipboardList, FileText, BookMarked, X
+  Plus, Trash2, ExternalLink, Link2, BookOpen,
+  Gamepad2, HelpCircle, Youtube, ChevronDown, ChevronRight,
+  Users, BarChart3, ClipboardList, FileText, BookMarked, X,
+  Pencil, Check, GraduationCap
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -22,6 +24,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   Link2: <Link2 size={14} />,
 };
 
+// ── 新增班別對話框 ──────────────────────────────────────
 interface AddClassDialogProps {
   onClose: () => void;
   onAdd: (cls: Class) => void;
@@ -35,13 +38,7 @@ function AddClassDialog({ onClose, onAdd }: AddClassDialogProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    onAdd({
-      id: nanoid(),
-      name: name.trim(),
-      subject: subject.trim() || '未分類',
-      students: [],
-      color,
-    });
+    onAdd({ id: nanoid(), name: name.trim(), subject: subject.trim() || '未分類', students: [], color });
     onClose();
   };
 
@@ -55,34 +52,21 @@ function AddClassDialog({ onClose, onAdd }: AddClassDialogProps) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-sm font-medium text-gray-600 block mb-1">班別名稱 *</label>
-            <input
-              value={name}
-              onChange={e => setName(e.target.value)}
-              placeholder="例：1A、2B"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              autoFocus
-            />
+            <input value={name} onChange={e => setName(e.target.value)} placeholder="例：1A、2B"
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" autoFocus />
           </div>
           <div>
             <label className="text-sm font-medium text-gray-600 block mb-1">科目</label>
-            <input
-              value={subject}
-              onChange={e => setSubject(e.target.value)}
-              placeholder="例：中文、英文、數學"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <input value={subject} onChange={e => setSubject(e.target.value)} placeholder="例：中文、英文、數學"
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label className="text-sm font-medium text-gray-600 block mb-1">班別顏色</label>
             <div className="flex gap-2 flex-wrap">
               {CLASS_COLORS.map(c => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setColor(c)}
+                <button key={c} type="button" onClick={() => setColor(c)}
                   className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
-                  style={{ backgroundColor: c, borderColor: color === c ? '#1e3a5f' : 'transparent' }}
-                />
+                  style={{ backgroundColor: c, borderColor: color === c ? '#1e3a5f' : 'transparent' }} />
               ))}
             </div>
           </div>
@@ -96,6 +80,111 @@ function AddClassDialog({ onClose, onAdd }: AddClassDialogProps) {
   );
 }
 
+// ── 班別名稱行內編輯 ──────────────────────────────────────
+interface ClassItemProps {
+  cls: Class;
+  isActive: boolean;
+  onSelect: () => void;
+  onDelete: (e: React.MouseEvent) => void;
+  onRename: (newName: string, newSubject: string) => void;
+}
+
+function ClassItem({ cls, isActive, onSelect, onDelete, onRename }: ClassItemProps) {
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState(cls.name);
+  const [editSubject, setEditSubject] = useState(cls.subject);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const redCount = cls.students.filter(s => s.trafficLight === 'red').length;
+
+  useEffect(() => {
+    if (editing) nameRef.current?.focus();
+  }, [editing]);
+
+  const startEdit = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditName(cls.name);
+    setEditSubject(cls.subject);
+    setEditing(true);
+  };
+
+  const commitEdit = () => {
+    if (editName.trim()) {
+      onRename(editName.trim(), editSubject.trim() || cls.subject);
+    }
+    setEditing(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') commitEdit();
+    if (e.key === 'Escape') setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <div className="px-2 py-2 rounded-lg bg-white/15 space-y-1" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-1">
+          <div className="w-2 h-5 rounded-full shrink-0" style={{ backgroundColor: cls.color }} />
+          <input
+            ref={nameRef}
+            value={editName}
+            onChange={e => setEditName(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="flex-1 bg-white/20 border border-white/30 rounded px-2 py-0.5 text-xs text-white placeholder-blue-300 focus:outline-none focus:ring-1 focus:ring-blue-400"
+            placeholder="班別名稱"
+          />
+          <button onClick={commitEdit} className="text-green-400 hover:text-green-300 shrink-0">
+            <Check size={13} />
+          </button>
+          <button onClick={() => setEditing(false)} className="text-white/40 hover:text-white/70 shrink-0">
+            <X size={13} />
+          </button>
+        </div>
+        <input
+          value={editSubject}
+          onChange={e => setEditSubject(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className="w-full bg-white/10 border border-white/20 rounded px-2 py-0.5 text-[10px] text-blue-200 placeholder-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400"
+          placeholder="科目（選填）"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      onClick={onSelect}
+      className={`group flex items-center gap-2 px-2 py-2 rounded-lg cursor-pointer transition-all ${
+        isActive ? 'bg-white/15 shadow-sm' : 'hover:bg-white/8'
+      }`}
+    >
+      <div className="w-2 h-6 rounded-full shrink-0" style={{ backgroundColor: cls.color }} />
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-semibold leading-tight truncate">{cls.name}</div>
+        <div className="text-[10px] text-blue-300 leading-tight">{cls.subject} · {cls.students.length}人</div>
+      </div>
+      {redCount > 0 && (
+        <span className="text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 font-bold shrink-0">{redCount}</span>
+      )}
+      {/* 編輯按鈕：hover 時顯示 */}
+      <button
+        onClick={startEdit}
+        className="opacity-0 group-hover:opacity-100 text-white/40 hover:text-blue-300 transition-all shrink-0"
+        title="重新命名"
+      >
+        <Pencil size={11} />
+      </button>
+      <button
+        onClick={onDelete}
+        className="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all shrink-0"
+        title="刪除班別"
+      >
+        <Trash2 size={11} />
+      </button>
+    </div>
+  );
+}
+
+// ── 主組件 ──────────────────────────────────────────────
 export default function Sidebar() {
   const { state, dispatch, activeClass } = useApp();
   const [showAddClass, setShowAddClass] = useState(false);
@@ -112,10 +201,15 @@ export default function Sidebar() {
 
   const handleDeleteClass = (e: React.MouseEvent, classId: string, className: string) => {
     e.stopPropagation();
-    if (confirm(`確定刪除班別 ${className}？此操作無法復原。`)) {
+    if (confirm(`確定刪除班別「${className}」？此操作無法復原。`)) {
       dispatch({ type: 'DELETE_CLASS', payload: classId });
       toast.success(`班別 ${className} 已刪除`);
     }
+  };
+
+  const handleRenameClass = (cls: Class, newName: string, newSubject: string) => {
+    dispatch({ type: 'UPDATE_CLASS', payload: { ...cls, name: newName, subject: newSubject } });
+    toast.success(`班別已更新為「${newName}」`);
   };
 
   const handleAddLink = () => {
@@ -148,10 +242,10 @@ export default function Sidebar() {
         {/* Logo */}
         <div className="px-4 py-4 border-b border-white/10">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-[#ff6b47] rounded-lg flex items-center justify-center text-white font-bold text-sm">快</div>
+            <div className="w-8 h-8 bg-[#ff6b47] rounded-lg flex items-center justify-center text-white font-bold text-base">☁</div>
             <div>
-              <div className="font-bold text-sm leading-tight">快樂教室</div>
-              <div className="text-[10px] text-blue-200 leading-tight">Happy Classroom</div>
+              <div className="font-bold text-sm leading-tight">課室雲</div>
+              <div className="text-[10px] text-blue-200 leading-tight">ClassCloud</div>
             </div>
           </div>
         </div>
@@ -163,39 +257,27 @@ export default function Sidebar() {
             <button
               onClick={() => setShowAddClass(true)}
               className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+              title="新增班別"
             >
               <Plus size={12} />
             </button>
           </div>
           <div className="space-y-1">
-            {state.classes.map(cls => {
-              const isActive = cls.id === state.activeClassId;
-              const redCount = cls.students.filter(s => s.trafficLight === 'red').length;
-              return (
-                <div
-                  key={cls.id}
-                  onClick={() => dispatch({ type: 'SET_ACTIVE_CLASS', payload: cls.id })}
-                  className={`group flex items-center gap-2 px-2 py-2 rounded-lg cursor-pointer transition-all ${
-                    isActive ? 'bg-white/15 shadow-sm' : 'hover:bg-white/8'
-                  }`}
-                >
-                  <div className="w-2 h-6 rounded-full shrink-0" style={{ backgroundColor: cls.color }} />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold leading-tight truncate">{cls.name}</div>
-                    <div className="text-[10px] text-blue-300 leading-tight">{cls.subject} · {cls.students.length}人</div>
-                  </div>
-                  {redCount > 0 && (
-                    <span className="text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 font-bold shrink-0">{redCount}</span>
-                  )}
-                  <button
-                    onClick={e => handleDeleteClass(e, cls.id, cls.name)}
-                    className="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all shrink-0"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
-              );
-            })}
+            {state.classes.map(cls => (
+              <ClassItem
+                key={cls.id}
+                cls={cls}
+                isActive={cls.id === state.activeClassId}
+                onSelect={() => dispatch({ type: 'SET_ACTIVE_CLASS', payload: cls.id })}
+                onDelete={e => handleDeleteClass(e, cls.id, cls.name)}
+                onRename={(newName, newSubject) => handleRenameClass(cls, newName, newSubject)}
+              />
+            ))}
+            {state.classes.length === 0 && (
+              <div className="text-[11px] text-blue-400 text-center py-3 opacity-70">
+                點擊 + 新增第一個班別
+              </div>
+            )}
           </div>
         </div>
 
@@ -287,7 +369,7 @@ export default function Sidebar() {
 
         {/* 底部 */}
         <div className="px-4 py-3 border-t border-white/10">
-          <div className="text-[10px] text-blue-400 text-center">快樂教室 v1.0 · 教師版</div>
+          <div className="text-[10px] text-blue-400 text-center">課室雲 ClassCloud v1.0</div>
         </div>
       </aside>
 
