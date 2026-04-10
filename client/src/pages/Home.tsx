@@ -2,7 +2,9 @@
 // Design: EdTech Modern — 響應式佈局
 // Desktop: 三欄固定式（左側欄 + 主要工作區 + 右側工具欄）
 // Mobile: 頂部標題欄 + 主要工作區 + 底部導航列 + 工具抽屜
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
+import { useTeacherAuth } from '@/hooks/useTeacherAuth';
 import { AppProvider, useApp } from '@/contexts/AppContext';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
@@ -113,6 +115,25 @@ function MainContent() {
 }
 
 export default function Home() {
+  const { teacher, isLoading } = useTeacherAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && !teacher) {
+      setLocation('/login');
+    }
+  }, [teacher, isLoading, setLocation]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-gray-400 text-lg">載入中...</div>
+      </div>
+    );
+  }
+
+  if (!teacher) return null;
+
   return (
     <AppProvider>
       <MainContent />

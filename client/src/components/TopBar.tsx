@@ -1,12 +1,16 @@
-// 快樂教室 — 頂部通知欄
+// 課室雲 ClassCloud — 頂部通知欄
 // Design: 白色背景，今日任務概覽，班級快速切換
 import { useApp } from '@/contexts/AppContext';
-import { Bell, Calendar, AlertCircle, CheckCircle, BookOpen, FileText } from 'lucide-react';
+import { useTeacherAuth } from '@/hooks/useTeacherAuth';
+import { Bell, Calendar, AlertCircle, CheckCircle, BookOpen, FileText, LogOut, ShieldCheck, User } from 'lucide-react';
 import { useState } from 'react';
+import { useLocation } from 'wouter';
 
 export default function TopBar() {
   const { state, dispatch, todayTasks, activeClass } = useApp();
+  const { teacher, isAdmin, logout } = useTeacherAuth();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [, setLocation] = useLocation();
 
   const today = new Date();
   const dateStr = today.toLocaleDateString('zh-HK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
@@ -122,6 +126,32 @@ export default function TopBar() {
           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: activeClass.color }} />
           <span className="text-sm font-semibold text-gray-700">{activeClass.name}</span>
           <span className="text-xs text-gray-400">{activeClass.subject}</span>
+        </div>
+      )}
+
+      {/* 教師帳戶 */}
+      {teacher && (
+        <div className="flex items-center gap-1 shrink-0 pl-2 border-l border-gray-100">
+          <div className="flex items-center gap-1.5 text-xs text-gray-600 bg-gray-100 px-2.5 py-1.5 rounded-lg">
+            <User size={13} className="text-gray-500" />
+            <span className="font-medium">{teacher.displayName}</span>
+          </div>
+          {isAdmin && (
+            <button
+              onClick={() => setLocation('/admin')}
+              className="w-7 h-7 rounded-lg bg-amber-50 hover:bg-amber-100 flex items-center justify-center transition-colors"
+              title="管理員後台"
+            >
+              <ShieldCheck size={14} className="text-amber-600" />
+            </button>
+          )}
+          <button
+            onClick={logout}
+            className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-red-50 flex items-center justify-center transition-colors"
+            title="登出"
+          >
+            <LogOut size={14} className="text-gray-500 hover:text-red-500" />
+          </button>
         </div>
       )}
     </header>
